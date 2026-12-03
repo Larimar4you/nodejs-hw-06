@@ -15,7 +15,21 @@ import {
   logout,
 } from "../controllers/auth.controller.ts";
 
+import { rateLimit } from "express-rate-limit";
+
 const router = Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: {
+    message: "Too many requests, please try again later",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.use(authLimiter);
 
 router.post("/register", validateBody(RegisterSchema), register);
 
