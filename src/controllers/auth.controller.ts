@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../../prisma/client.ts";
+import { logger } from "../logger.ts";
 
 import type {
   RegisterInput,
@@ -68,6 +69,8 @@ export const login = async (
       },
     });
   });
+
+  logger.info({ userId: user.id }, "User logged in");
 
   return res.status(200).json({
     user: {
@@ -135,6 +138,8 @@ export const register = async (
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     },
   });
+
+  logger.info({ userId: user.id }, "User registered");
 
   return res.status(201).json({
     user: {

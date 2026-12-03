@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import prisma from "../../prisma/client.ts";
+import { logger } from "../logger.ts";
 
 export const getAnnouncements = async (req: Request, res: Response) => {
   const search = String(req.query.search ?? "").trim();
@@ -114,6 +115,14 @@ export const createAnnouncement = async (req: Request, res: Response) => {
       },
     },
   });
+
+  logger.info(
+    {
+      announcementId: announcement.id,
+      userId,
+    },
+    "Announcement created",
+  );
 
   return res.status(201).json(announcement);
 };

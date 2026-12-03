@@ -9,8 +9,12 @@ import { generateOpenApiDocument } from "./src/openapi.ts";
 import "dotenv/config";
 import helmet from "helmet";
 import cors from "cors";
+import { pinoHttp } from "pino-http";
+import { logger } from "./src/logger.ts";
 
 const app = express();
+
+app.use(pinoHttp({ logger }));
 
 const allowedOrigins =
   process.env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()) ?? [];
@@ -47,7 +51,7 @@ app.use((_req: Request, res: Response) => {
 });
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(err);
+  logger.error({ err }, "Unhandled application error");
 
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({
