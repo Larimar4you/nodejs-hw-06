@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import prisma from "../../prisma/client.ts";
 import { logger } from "../logger.ts";
+import { uploadImage } from "../services/cloudinary.service.ts";
 
 export const getAnnouncements = async (req: Request, res: Response) => {
   const search = String(req.query.search ?? "").trim();
@@ -96,6 +97,8 @@ export const createAnnouncement = async (req: Request, res: Response) => {
     return res.status(401).json({ error: "Invalid user" });
   }
 
+  const imageUrl = req.file ? await uploadImage(req.file.path) : undefined;
+
   const announcement = await prisma.announcement.create({
     data: {
       title: req.body.title,
@@ -103,6 +106,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
       price: req.body.price,
       category: req.body.category,
       userId,
+      imageUrl,
     },
     include: {
       user: {
@@ -123,6 +127,13 @@ export const createAnnouncement = async (req: Request, res: Response) => {
     },
     "Announcement created",
   );
+
+  if (imageUrl) {
+    logger.info(
+      { announcementId: announcement.id, userId },
+      "Announcement photo uploaded",
+    );
+  }
 
   return res.status(201).json(announcement);
 };
@@ -151,9 +162,15 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
     });
   }
 
+  const imageUrl = req.file ? await uploadImage(req.file.path) : undefined;
+
   const updated = await prisma.announcement.update({
     where: { id },
-    data: req.body,
+    data: {
+      ...req.body,
+      ...(imageUrl ? { imageUrl } : {}),
+    },
+
     include: {
       user: {
         select: {
@@ -165,6 +182,13 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
       },
     },
   });
+
+  if (imageUrl) {
+    logger.info(
+      { announcementId: updated.id, userId },
+      "Announcement photo uploaded",
+    );
+  }
 
   return res.status(200).json(updated);
 };

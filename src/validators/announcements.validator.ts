@@ -7,11 +7,7 @@ export const CreateAnnouncementSchema = z.object({
   category: z.enum(["sale", "service", "job", "other"]),
 });
 
-export const UpdateAnnouncementSchema =
-  CreateAnnouncementSchema.partial().refine(
-    (data) => Object.keys(data).length > 0,
-    { message: "At least one field is required" },
-  );
+export const UpdateAnnouncementSchema = CreateAnnouncementSchema.partial();
 
 export type CreateAnnouncementInput = z.infer<typeof CreateAnnouncementSchema>;
 

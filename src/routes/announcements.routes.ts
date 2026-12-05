@@ -8,6 +8,8 @@ import {
 } from "../controllers/announcements.controller.ts";
 
 import { authenticate } from "../middleware/authenticate.ts";
+import { upload } from "../middleware/upload.ts";
+
 import {
   validateBody,
   validateParams,
@@ -33,6 +35,7 @@ router.get(
 router.post(
   "/",
   authenticate,
+  upload.single("image"),
   validateBody(CreateAnnouncementSchema),
   createAnnouncement,
 );
@@ -41,7 +44,8 @@ router.patch(
   "/:id",
   authenticate,
   validateParams(AnnouncementParamsSchema),
-  validateBody(UpdateAnnouncementSchema),
+  upload.single("image"),
+  validateBody(UpdateAnnouncementSchema, true),
   updateAnnouncement,
 );
 

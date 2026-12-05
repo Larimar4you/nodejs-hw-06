@@ -53,6 +53,7 @@ const announcementSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   userId: z.number(),
+  imageUrl: z.string().nullable(),
   user: userSchema,
 });
 
@@ -62,6 +63,22 @@ const announcementBodySchema = z.object({
   price: z.number().positive(),
   category: z.enum(["sale", "service", "job", "other"]),
 });
+
+const announcementMultipartSchema = z.object({
+  title: z.string().min(5).max(50),
+  description: z.string().min(10),
+  price: z.string(),
+  category: z.enum(["sale", "service", "job", "other"]),
+  image: z
+    .string()
+    .openapi({
+      type: "string",
+      format: "binary",
+    })
+    .optional(),
+});
+
+const updateAnnouncementMultipartSchema = announcementMultipartSchema.partial();
 
 const idParams = z.object({
   id: z.string().regex(/^[1-9]\d*$/),
@@ -226,6 +243,9 @@ registry.registerPath({
         "application/json": {
           schema: announcementBodySchema,
         },
+        "multipart/form-data": {
+          schema: announcementMultipartSchema,
+        },
       },
     },
   },
@@ -250,6 +270,9 @@ registry.registerPath({
           schema: announcementBodySchema
             .partial()
             .refine((data) => Object.keys(data).length > 0),
+        },
+        "multipart/form-data": {
+          schema: updateAnnouncementMultipartSchema,
         },
       },
     },
