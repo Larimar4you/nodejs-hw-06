@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RegisterSchema } from "../validators/auth.validator.ts";
+import { RegisterSchema } from "../src/validators/auth.validator.ts";
 
 describe("RegisterSchema", () => {
   const validUser = {
