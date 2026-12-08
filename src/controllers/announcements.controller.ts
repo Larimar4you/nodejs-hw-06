@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import prisma from "../../prisma/client.ts";
 import { logger } from "../logger.ts";
 import { uploadImage } from "../services/cloudinary.service.ts";
+import { unlink } from "node:fs/promises";
 
 export const getAnnouncements = async (req: Request, res: Response) => {
   const search = String(req.query.search ?? "").trim();
@@ -149,14 +150,21 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
   const announcement = await prisma.announcement.findUnique({
     where: { id },
   });
-
   if (!announcement) {
+    if (req.file) {
+      await unlink(req.file.path).catch(() => undefined);
+    }
+
     return res.status(404).json({
       error: "Announcement not found",
     });
   }
 
   if (announcement.userId !== userId) {
+    if (req.file) {
+      await unlink(req.file.path).catch(() => undefined);
+    }
+
     return res.status(403).json({
       error: "Access denied",
     });
