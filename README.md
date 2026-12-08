@@ -236,3 +236,9 @@ npx tsc --noEmit
 ## Ліцензія
 
 ISC
+
+## Автор
+
+Lara Kosta — Software Engineering & AI, MSc Student.
+
+GitHub: [Larimar4you](https://github.com/Larimar4you)
